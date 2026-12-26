@@ -5,6 +5,7 @@ in
 {
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
+    ./disks.nix
     ./monitoring.nix
   ];
 
@@ -27,12 +28,13 @@ in
   services.qemuGuest.enable = true;
 
   time.timeZone = "Europe/Madrid";
-  i18n.defaultLocale = "en_US.UTF-8";
 
   nix = {
     settings = {
       experimental-features = [ "nix-command" "flakes" ];
       auto-optimise-store = true;
+      # Accept builds pushed over SSH.
+      trusted-users = [ "@wheel" ];
     };
 
     gc = {
@@ -60,18 +62,9 @@ in
     RuntimeMaxUse=64M
   '';
 
-  environment.systemPackages = with pkgs; [
-    git
-    vim
-    curl
-    htop
-    jq
-    dnsutils
-    tcpdump
-  ];
+  environment.systemPackages = with pkgs; [ git vim curl htop jq dnsutils tcpdump ];
 
   boot.loader.grub.configurationLimit = 5;
-  fileSystems."/persist".neededForBoot = true;
   environment.persistence."/persist" = {
     directories = [ "/var/log" ];
     files = [ "/etc/machine-id" ];

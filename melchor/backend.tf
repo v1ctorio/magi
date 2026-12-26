@@ -1,8 +1,9 @@
 terraform {
-  required_version = ">= 1.10"
-
+  # Cloudflare R2
   backend "s3" {
+    bucket       = "magi-agent"
     key          = "melchor/terraform.tfstate"
+    endpoints    = { s3 = "https://495c14a5d325195d6ae467a3e6dcfc01.r2.cloudflarestorage.com" }
     region       = "auto"
     use_lockfile = true
 

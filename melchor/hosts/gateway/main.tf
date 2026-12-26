@@ -6,25 +6,17 @@ terraform {
   }
 }
 
-variable "node_name" {
-  type = string
-}
-
-variable "datastore_id" {
-  type = string
-}
-
 variable "private_bridge" {
   type = string
 }
 
 resource "proxmox_virtual_environment_vm" "gateway" {
-  name      = "gateway"
-  node_name = var.node_name
-  vm_id     = 100
-
+  name       = "gateway"
+  node_name  = "melchor"
+  vm_id      = 100
   protection = true
-  on_boot    = true
+  boot_order = ["virtio0", "ide3"]
+
   startup {
     order = 1
   }
@@ -42,24 +34,6 @@ resource "proxmox_virtual_environment_vm" "gateway" {
     type = "l26"
   }
 
-  bios       = "seabios"
-  boot_order = ["virtio0", "ide3"]
-
-  disk {
-    datastore_id = var.datastore_id
-    interface    = "virtio0"
-    import_from  = "local:import/gateway.qcow2"
-    size         = 16
-    discard      = "on"
-    backup       = true
-  }
-
-  # Keep the existing rescue drive empty.
-  cdrom {
-    interface = "ide3"
-    file_id   = "none"
-  }
-
   agent {
     enabled = true
   }
@@ -67,13 +41,25 @@ resource "proxmox_virtual_environment_vm" "gateway" {
   # net0: LAN
   network_device {
     bridge = "vmbr0"
-    model  = "virtio"
   }
 
   # net1: private services
   network_device {
     bridge = var.private_bridge
-    model  = "virtio"
+  }
+
+  disk {
+    interface    = "virtio0"
+    datastore_id = "local-zfs"
+    import_from  = "local:import/gateway.qcow2"
+    size         = 16
+    discard      = "on"
+  }
+
+  # Keep the existing rescue drive empty.
+  cdrom {
+    interface = "ide3"
+    file_id   = "none"
   }
 
   lifecycle {

@@ -1,4 +1,6 @@
 terraform {
+  required_version = ">= 1.10"
+
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
@@ -13,10 +15,22 @@ provider "proxmox" {
   insecure = true
 }
 
-module "gateway" {
-  source = "./hosts/gateway"
+resource "proxmox_network_linux_bridge" "private" {
+  node_name = "melchor"
+  name      = "vmbr1"
+  address   = "10.69.4.2/24"
 
-  node_name      = "melchor"
-  datastore_id   = "local-zfs"
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+module "gateway" {
+  source         = "./hosts/gateway"
+  private_bridge = proxmox_network_linux_bridge.private.name
+}
+
+module "core" {
+  source         = "./hosts/core"
   private_bridge = proxmox_network_linux_bridge.private.name
 }

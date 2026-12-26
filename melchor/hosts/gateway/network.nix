@@ -19,8 +19,8 @@
       '';
     };
   };
-
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+
   systemd.network = {
     # Proxmox i440fx assigns net0 to PCI slot 0x12 and net1 to 0x13.
     links."10-uplink" = {
