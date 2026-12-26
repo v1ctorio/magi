@@ -10,8 +10,11 @@
   inputs.impermanence.url = "github:nix-community/impermanence";
   inputs.impermanence.inputs.nixpkgs.follows = "nixpkgs";
 
+  inputs.agenix.url = "github:ryantm/agenix";
+  inputs.agenix.inputs.nixpkgs.follows = "nixpkgs";
+
   outputs =
-    { nixpkgs, disko, impermanence, ... }:
+    { nixpkgs, disko, impermanence, agenix, ... }:
     {
       devShells = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed (
         system:
@@ -32,6 +35,7 @@
           modules = [
             disko.nixosModules.disko
             impermanence.nixosModules.impermanence
+            agenix.nixosModules.default
             ./melchor/hosts/common.nix
             ./melchor/hosts/${hostName}/configuration.nix
           ];

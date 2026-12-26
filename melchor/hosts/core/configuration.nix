@@ -1,4 +1,6 @@
 {
+  imports = [ ./services.nix ];
+
   networking.hostName = "core";
   systemd.network.networks."10-private" = {
     matchConfig.Path = "pci-0000:00:12.0";
