@@ -1,0 +1,23 @@
+# The Cloudflare zone is env.lu, but only m.env.lu and names below it are managed here.
+providers:
+  config:
+    class: octodns.provider.yaml.YamlProvider
+    directory: dns
+  cloudflare:
+    class: octodns_cloudflare.CloudflareProvider
+    token: env/CLOUDFLARE_API_TOKEN
+
+processors:
+  # Leave ACME challenges, tunnel aliases and other zone records alone.
+  hosts:
+    class: octodns.processor.filter.NameAllowlistFilter
+    allowlist: [core.m, gateway.m, melchor.m]
+
+zones:
+  env.lu.:
+    sources:
+      - config
+    processors:
+      - hosts
+    targets:
+      - cloudflare

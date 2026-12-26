@@ -23,7 +23,10 @@
         in
         {
           default = pkgs.mkShellNoCC {
-            packages = with pkgs; [ terraform nixos-anywhere nixos-rebuild-ng ];
+            packages = with pkgs; [
+              terraform nixos-anywhere nixos-rebuild-ng
+              (octodns.withProviders (_: [ octodns-providers.cloudflare ]))
+            ];
           };
         }
       );

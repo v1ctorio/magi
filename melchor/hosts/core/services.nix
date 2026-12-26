@@ -1,20 +1,20 @@
 { config, pkgs, ... }:
 {
   age.secrets = {
-    desec-token.file = ./secrets/desec-token.age;
+    cloudflare-token.file = ./secrets/cloudflare-token.age;
     vikunja.file = ./secrets/vikunja.age;
     couchdb = { file = ./secrets/couchdb.age; owner = "couchdb"; };
   };
 
   services.caddy = {
     enable = true;
-    # Certificates use deSEC DNS records, so nothing needs to be public.
+    # DNS-01 works without opening inbound ports.
     package = pkgs.caddy.withPlugins {
-      plugins = [ "github.com/caddy-dns/desec@v1.1.1" ];
-      hash = "sha256-fwndv7FwpZE6xGGjZscDqav/9oonf57+KCOe+5z8s9k=";
+      plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
+      hash = "sha256-tubXIDCJnO2mvdnPlZclwDhNGaeeYLSt7lnni3+pXDo=";
     };
-    environmentFile = config.age.secrets.desec-token.path;
-    globalConfig = "acme_dns desec {env.DESEC_TOKEN}";
+    environmentFile = config.age.secrets.cloudflare-token.path;
+    globalConfig = "acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}";
     virtualHosts = {
       "beszel.m.env.lu".extraConfig = "reverse_proxy :8090";
       "vikunja.m.env.lu".extraConfig = "reverse_proxy :3456";
