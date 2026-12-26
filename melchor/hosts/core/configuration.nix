@@ -25,8 +25,8 @@
   systemd.services.beszel-hub.preStart = let
     config = builtins.toFile "beszel.yml" (builtins.toJSON {
       systems = [
-        { name = "core"; host = "10.69.4.10"; }
-        { name = "gateway"; host = "10.69.4.1"; }
+        { name = "core"; host = "core.m.env.lu"; }
+        { name = "gateway"; host = "gateway.m.env.lu"; }
       ];
     });
   in "mkdir -p beszel_data && ln -sf ${config} beszel_data/config.yml";
