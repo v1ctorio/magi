@@ -1,0 +1,12 @@
+title: Magi · Media
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+layout:
+  Library:
+    style: row
+    columns: 4
+  Automation:
+    style: row
+    columns: 4

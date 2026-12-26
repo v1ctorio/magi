@@ -8,6 +8,21 @@ x-arr: &arr
     TZ: Europe/Madrid
 
 services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.11.0
+    restart: unless-stopped
+    ports: ["10.69.4.20:8082:3000"]
+    environment:
+      PUID: 1000
+      PGID: 1000
+      HOMEPAGE_ALLOWED_HOSTS: 10.69.4.20:8082
+    env_file:
+      - path: ./homepage.env
+        required: false
+    volumes:
+      - ./homepage:/app/config
+      - /srv/data:/data:ro
+
   jellyfin:
     image: jellyfin/jellyfin:latest
     user: "1000:1000"

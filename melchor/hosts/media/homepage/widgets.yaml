@@ -1,0 +1,10 @@
+- greeting:
+    text: Magi · Media
+- resources:
+    disk: /data
+- datetime:
+    locale: en-GB
+    format:
+      dateStyle: medium
+      timeStyle: short
+      timeZone: Europe/Madrid
