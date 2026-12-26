@@ -28,7 +28,7 @@ resource "proxmox_virtual_environment_vm" "gateway" {
 
   memory {
     dedicated = 1024
-    floating  = 1024 # Lets Proxmox see real usage.
+    floating  = 1024 
   }
 
   operating_system {

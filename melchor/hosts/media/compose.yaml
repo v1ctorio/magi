@@ -12,7 +12,11 @@ services:
     image: jellyfin/jellyfin:latest
     user: "1000:1000"
     restart: unless-stopped
-    ports: ["${PLAYBACK_IP:-127.0.0.1}:8096:8096"]
+    environment:
+      JELLYFIN_PublishedServerUrl: http://10.69.4.20:8096
+    ports:
+      - "${JELLYFIN_IP:-127.0.0.1}:8096:8096"
+      - "${JELLYFIN_IP:-127.0.0.1}:7359:7359/udp"
     volumes:
       - /srv/appdata/jellyfin:/config
       - /var/cache/jellyfin:/cache
