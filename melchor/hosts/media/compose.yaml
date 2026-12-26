@@ -15,7 +15,7 @@ services:
     environment:
       PUID: 1000
       PGID: 1000
-      HOMEPAGE_ALLOWED_HOSTS: 10.69.4.20:8082
+      HOMEPAGE_ALLOWED_HOSTS: 10.69.4.20:8082,home.m.env.lu
     env_file:
       - path: ./homepage.env
         required: false

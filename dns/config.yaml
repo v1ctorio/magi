@@ -1,4 +1,3 @@
-# Manage only the listed host addresses. AdGuard resolves private service names.
 providers:
   config:
     class: octodns.provider.yaml.YamlProvider
@@ -11,7 +10,7 @@ processors:
   # Leave ACME challenges, tunnel aliases and other zone records alone.
   hosts:
     class: octodns.processor.filter.NameAllowlistFilter
-    allowlist: [core.m, gateway.m, melchor.m]
+    allowlist: ['*.m', core.m, gateway.m, melchor.m]
 
 zones:
   env.lu.:

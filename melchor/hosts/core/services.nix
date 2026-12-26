@@ -19,6 +19,8 @@
       "beszel.m.env.lu".extraConfig = "reverse_proxy :8090";
       "vikunja.m.env.lu".extraConfig = "reverse_proxy :3456";
       "obsidian.m.env.lu".extraConfig = "reverse_proxy :5984";
+      "home.m.env.lu".extraConfig = "reverse_proxy 10.69.4.20:8082";
+      "tv.m.env.lu".extraConfig = "reverse_proxy 10.69.4.20:8096";
     };
   };
 

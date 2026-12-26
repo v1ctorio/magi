@@ -34,12 +34,7 @@
       dns.bind_hosts = [ "192.168.68.20" "10.69.4.1" ];
       dns.ratelimit = 0;
       querylog.interval = "168h";
-      filtering.rewrites_enabled = true;
-      filtering.rewrites = map (r: r // { enabled = true; }) [
-        { domain = "*.m.env.lu"; answer = "10.69.4.10"; }
-        { domain = "gateway.m.env.lu"; answer = "10.69.4.1"; }
-        { domain = "melchor.m.env.lu"; answer = "10.69.4.2"; }
-      ];
+      filtering.rewrites = [ ];
     };
   };
 
