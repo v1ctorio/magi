@@ -29,6 +29,7 @@
         '';
       };
       media = port: "media.m.env.lu:${toString port}";
+      play = port: "play.m.env.lu:${toString port}";
     in {
       "id.m.env.lu".extraConfig = "reverse_proxy :1411";
       "auth.m.env.lu".extraConfig = "reverse_proxy :3000";
@@ -38,6 +39,9 @@
       "home.m.env.lu".extraConfig = "reverse_proxy ${media 8082}";
       "bazarr.m.env.lu" = private (media 6767);
       "inbox.m.env.lu" = private (media 8083);
+      "notes.m.env.lu" = private (play 3000);
+      "mitra.m.env.lu" = private (play 3001);
+      "hermes.m.env.lu".extraConfig = "reverse_proxy ${play 9120}";
     };
   };
 

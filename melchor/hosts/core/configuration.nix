@@ -27,6 +27,7 @@
       systems = [
         { name = "core"; host = "core.m.env.lu"; }
         { name = "gateway"; host = "gateway.m.env.lu"; }
+        { name = "play"; host = "play.m.env.lu"; }
       ];
     });
   in "mkdir -p beszel_data && ln -sf ${config} beszel_data/config.yml";
