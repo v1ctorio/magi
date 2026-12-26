@@ -3,12 +3,9 @@
 
   networking.hostName = "gateway";
 
-  disko.devices.disk.system = {
-    imageSize = "16G";
-    content.partitions.persist = {
-      size = "1G";
-      content = { type = "filesystem"; format = "ext4"; mountpoint = "/persist"; };
-    };
+  disko.devices.disk.system.content.partitions.persist = {
+    size = "1G";
+    content = { type = "filesystem"; format = "ext4"; mountpoint = "/persist"; };
   };
   environment.persistence."/persist".directories = [ "/var/lib/nixos" "/var/lib/vnstat" ];
 

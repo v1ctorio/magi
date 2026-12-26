@@ -11,7 +11,7 @@ terraform {
 
 # Set PROXMOX_VE_API_TOKEN in the environment.
 provider "proxmox" {
-  endpoint = "https://melchor.m.env.lu:8006/"
+  endpoint = "https://10.69.4.2:8006/"
   insecure = true
 }
 

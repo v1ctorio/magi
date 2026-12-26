@@ -15,7 +15,7 @@ resource "proxmox_virtual_environment_vm" "core" {
   node_name  = "melchor"
   vm_id      = 101
   protection = true
-  boot_order = ["virtio0"]
+  boot_order = ["virtio0", "ide3"]
 
   startup {
     order = 2
@@ -45,9 +45,14 @@ resource "proxmox_virtual_environment_vm" "core" {
   disk {
     interface    = "virtio0"
     datastore_id = "local-zfs"
-    import_from  = "local:import/core.qcow2"
     size         = 40
     discard      = "on"
+  }
+
+  # Installer. Boots only while the system disk is blank.
+  cdrom {
+    interface = "ide3"
+    file_id   = "local:iso/nixos-minimal.iso"
   }
 
   # Application data
@@ -60,7 +65,5 @@ resource "proxmox_virtual_environment_vm" "core" {
 
   lifecycle {
     prevent_destroy = true
-    # Seed new disks only. Update running guests with nixos-rebuild.
-    ignore_changes = [disk[0].import_from]
   }
 }

@@ -51,7 +51,6 @@ resource "proxmox_virtual_environment_vm" "gateway" {
   disk {
     interface    = "virtio0"
     datastore_id = "local-zfs"
-    import_from  = "local:import/gateway.qcow2"
     size         = 16
     discard      = "on"
   }
@@ -64,7 +63,5 @@ resource "proxmox_virtual_environment_vm" "gateway" {
 
   lifecycle {
     prevent_destroy = true
-    # Seed new disks only. Update running guests with nixos-rebuild.
-    ignore_changes = [disk[0].import_from]
   }
 }

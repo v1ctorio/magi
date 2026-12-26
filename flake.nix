@@ -12,10 +12,18 @@
 
   outputs =
     { nixpkgs, disko, impermanence, ... }:
-    rec {
-      packages.x86_64-linux = nixpkgs.lib.mapAttrs (
-        _: host: host.config.system.build.diskoImages
-      ) nixosConfigurations;
+    {
+      devShells = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed (
+        system:
+        let
+          pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
+        in
+        {
+          default = pkgs.mkShellNoCC {
+            packages = with pkgs; [ terraform nixos-anywhere nixos-rebuild-ng ];
+          };
+        }
+      );
 
       nixosConfigurations = nixpkgs.lib.genAttrs [ "gateway" "core" ] (
         hostName:

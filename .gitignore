@@ -11,3 +11,4 @@ crash.*.log
 /result-*
 # LLM generated artifacts
 slop/
+AGENTS.md

@@ -6,7 +6,6 @@
     routes = [ { Gateway = "10.69.4.1"; } ];
   };
 
-  disko.devices.disk.system.imageSize = "40G";
   # Application data lives on its own disk, formatted on first boot.
   fileSystems."/persist" = {
     device = "/dev/vdb";

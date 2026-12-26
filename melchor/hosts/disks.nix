@@ -1,5 +1,4 @@
-# Root resets at boot. Hosts set the image size and where /persist lives.
-{ config, ... }:
+# Root resets at boot. Hosts set where /persist lives.
 let
   ext4 = mountpoint: {
     type = "filesystem";
@@ -8,11 +7,9 @@ let
   };
 in
 {
-  disko.imageBuilder.imageFormat = "qcow2";
   disko.devices = {
     disk.system = {
       device = "/dev/vda";
-      imageName = config.networking.hostName;
       content = {
         type = "gpt";
         partitions = {
