@@ -1,0 +1,77 @@
+name: media
+
+x-arr: &arr
+  restart: unless-stopped
+  environment:
+    PUID: 1000
+    PGID: 1000
+    TZ: Europe/Madrid
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    user: "1000:1000"
+    restart: unless-stopped
+    ports: ["${PLAYBACK_IP:-127.0.0.1}:8096:8096"]
+    volumes:
+      - /srv/appdata/jellyfin:/config
+      - /var/cache/jellyfin:/cache
+      - /srv/data/media/movies:/movies:ro
+      - /srv/data/media/tv:/tv:ro
+
+  navidrome:
+    image: navidrome/navidrome:latest
+    user: "1000:1000"
+    restart: unless-stopped
+    ports: ["${PLAYBACK_IP:-127.0.0.1}:4533:4533"]
+    volumes:
+      - /srv/appdata/navidrome:/data
+      - /srv/data/media/music:/music:ro
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    restart: unless-stopped
+    ports: ["127.0.0.1:5055:5055"]
+    volumes:
+      - /srv/appdata/seerr:/app/config
+
+  qbittorrent:
+    <<: *arr
+    image: lscr.io/linuxserver/qbittorrent:latest
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - /srv/appdata/qbittorrent:/config
+      - /srv/data/torrents:/data/torrents
+
+  prowlarr:
+    <<: *arr
+    image: lscr.io/linuxserver/prowlarr:latest
+    ports: ["127.0.0.1:9696:9696"]
+    volumes:
+      - /srv/appdata/prowlarr:/config
+
+  sonarr:
+    <<: *arr
+    image: lscr.io/linuxserver/sonarr:latest
+    ports: ["127.0.0.1:8989:8989"]
+    volumes:
+      - /srv/appdata/sonarr:/config
+      - /srv/data:/data
+
+  radarr:
+    <<: *arr
+    image: lscr.io/linuxserver/radarr:latest
+    ports: ["127.0.0.1:7878:7878"]
+    volumes:
+      - /srv/appdata/radarr:/config
+      - /srv/data:/data
+
+  bazarr:
+    <<: *arr
+    image: lscr.io/linuxserver/bazarr:latest
+    ports: ["127.0.0.1:6767:6767"]
+    volumes:
+      - /srv/appdata/bazarr:/config
+      - /srv/data/media/tv:/data/media/tv
+      - /srv/data/media/movies:/data/media/movies

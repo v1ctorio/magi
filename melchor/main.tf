@@ -34,3 +34,8 @@ module "core" {
   source         = "./hosts/core"
   private_bridge = proxmox_network_linux_bridge.private.name
 }
+
+module "media" {
+  source         = "./hosts/media"
+  private_bridge = proxmox_network_linux_bridge.private.name
+}

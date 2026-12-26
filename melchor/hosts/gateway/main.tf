@@ -22,12 +22,13 @@ resource "proxmox_virtual_environment_vm" "gateway" {
   }
 
   cpu {
-    cores = 2
+    cores = 1
     type  = "host"
   }
 
   memory {
-    dedicated = 2048
+    dedicated = 1024
+    floating  = 1024 # Lets Proxmox see real usage.
   }
 
   operating_system {

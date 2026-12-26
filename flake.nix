@@ -23,7 +23,15 @@
         in
         {
           default = pkgs.mkShellNoCC {
-            packages = with pkgs; [ terraform nixos-anywhere nixos-rebuild-ng ];
+            packages = with pkgs; [
+              terraform nixos-anywhere nixos-rebuild-ng
+              (octodns.withProviders (_: [ octodns-providers.cloudflare ]))
+              # deploy <host> [test|switch|...]
+              (writeShellScriptBin "deploy" ''
+                # macOS limits socket paths, and nix develop's TMPDIR is too long.
+                TMPDIR=/tmp nixos-rebuild ''${2:-switch} --flake .#$1 --target-host vic@$1.m.env.lu --build-host vic@core.m.env.lu --sudo
+              '')
+            ];
           };
         }
       );

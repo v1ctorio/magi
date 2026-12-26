@@ -28,6 +28,7 @@ resource "proxmox_virtual_environment_vm" "core" {
 
   memory {
     dedicated = 8192
+    floating  = 8192 # Lets Proxmox see real usage.
   }
 
   operating_system {
