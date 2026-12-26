@@ -1,6 +1,6 @@
 { modulesPath, pkgs, ... }:
 let
-  identity = import ../identity.nix;
+  identity = import ../../identity.nix;
 in
 {
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];

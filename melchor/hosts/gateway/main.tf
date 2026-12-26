@@ -59,14 +59,23 @@ resource "proxmox_virtual_environment_vm" "gateway" {
     file_id   = var.installer
   }
 
-  # The live installer may not run the QEMU guest agent.
   agent {
     enabled = var.installer == "none"
   }
 
+  # net0: LAN
+  network_device {
+    bridge = "vmbr0"
+    model  = "virtio"
+  }
+
+  # net1: private services
+  network_device {
+    bridge = "vmbr1"
+    model  = "virtio"
+  }
+
   lifecycle {
     prevent_destroy = true
-    # Gateway NICs are managed in the Proxmox UI.
-    ignore_changes = [network_device]
   }
 }
