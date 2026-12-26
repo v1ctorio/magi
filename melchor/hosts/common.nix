@@ -11,12 +11,6 @@ in
     openssh.authorizedKeys.keys = identity.sshKeys;
   };
 
-  boot.loader.grub.device = "/dev/vda";
-  fileSystems."/" = {
-    device = "/dev/disk/by-label/nixos";
-    fsType = "ext4";
-  };
-
   services.qemuGuest.enable = true;
 
   time.timeZone = "Europe/Madrid";

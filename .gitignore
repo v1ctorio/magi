@@ -7,5 +7,7 @@
 crash.log
 crash.*.log
 .env
+/result
+/result-*
 # LLM generated artifacts
 slop/

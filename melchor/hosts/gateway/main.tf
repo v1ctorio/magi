@@ -14,7 +14,7 @@ variable "datastore_id" {
   type = string
 }
 
-variable "installer" {
+variable "private_bridge" {
   type = string
 }
 
@@ -42,25 +42,26 @@ resource "proxmox_virtual_environment_vm" "gateway" {
     type = "l26"
   }
 
-  # Match GRUB's /dev/vda in hosts/common.nix. Fall back to the ISO on a blank disk.
   bios       = "seabios"
   boot_order = ["virtio0", "ide3"]
 
   disk {
     datastore_id = var.datastore_id
     interface    = "virtio0"
+    import_from  = "local:import/gateway.qcow2"
     size         = 16
     discard      = "on"
     backup       = true
   }
 
+  # Keep the existing rescue drive empty.
   cdrom {
     interface = "ide3"
-    file_id   = var.installer
+    file_id   = "none"
   }
 
   agent {
-    enabled = var.installer == "none"
+    enabled = true
   }
 
   # net0: LAN
@@ -71,11 +72,13 @@ resource "proxmox_virtual_environment_vm" "gateway" {
 
   # net1: private services
   network_device {
-    bridge = "vmbr1"
+    bridge = var.private_bridge
     model  = "virtio"
   }
 
   lifecycle {
     prevent_destroy = true
+    # Seed new disks only. Update running guests with nixos-rebuild.
+    ignore_changes = [disk[0].import_from]
   }
 }

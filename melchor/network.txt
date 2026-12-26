@@ -1,6 +1,6 @@
-Proxmox  vmbr0       Madrid LAN  192.168.68.0/24
-Proxmox  vmbr1       Private     10.69.4.0/24
+Proxmox  vmbr0       Madrid LAN  192.168.68.10/24
+Proxmox  vmbr1       Private     10.69.4.2/24
 Proxmox  tailscale0  VPN
-Gateway  net0        VirtIO      vmbr0
+Gateway  net0        VirtIO      vmbr0  192.168.68.20/24
 Gateway  net1        VirtIO      vmbr1  10.69.4.1/24
 Core     net0        VirtIO      vmbr1  10.69.4.10/24
