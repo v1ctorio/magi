@@ -1,4 +1,4 @@
-# The Cloudflare zone is env.lu, but only m.env.lu and names below it are managed here.
+# Manage only the listed host addresses. AdGuard resolves private service names.
 providers:
   config:
     class: octodns.provider.yaml.YamlProvider
