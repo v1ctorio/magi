@@ -19,4 +19,13 @@
     enable = true;
     host = "0.0.0.0";
   };
+  # Systems missing from this list are deleted from the Hub, history included.
+  systemd.services.beszel-hub.preStart = let
+    config = builtins.toFile "beszel.yml" (builtins.toJSON {
+      systems = [
+        { name = "core"; host = "10.69.4.10"; }
+        { name = "gateway"; host = "10.69.4.1"; }
+      ];
+    });
+  in "mkdir -p beszel_data && ln -sf ${config} beszel_data/config.yml";
 }

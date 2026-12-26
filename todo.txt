@@ -1,1 +1,2 @@
 authorative dns management
+github runner on core: deploy on push to main (first: require approval for all external contributors, create token)
