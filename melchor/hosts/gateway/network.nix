@@ -1,32 +1,21 @@
 {
   networking = {
-    useDHCP = false;
-    useNetworkd = true;
-    enableIPv6 = false;
-    nameservers = [ "1.1.1.1" "9.9.9.9" ];
-    nftables = {
-      enable = true;
-      tables.gateway = {
-        family = "ip";
-        content = ''
-          chain postrouting {
-            type nat hook postrouting priority srcnat; policy accept;
-            oifname "uplink" ip saddr 10.69.4.0/24 ip daddr != 192.168.68.0/24 masquerade
-          }
-        '';
-      };
+    nftables.tables.gateway = {
+      family = "ip";
+      content = ''
+        chain postrouting {
+          type nat hook postrouting priority srcnat; policy accept;
+          oifname "uplink" ip saddr 10.69.4.0/24 ip daddr != 192.168.68.0/24 masquerade
+        }
+      '';
     };
     firewall = {
       filterForward = true;
-      extraInputRules = ''
-        iifname "uplink" ip saddr 192.168.68.0/24 tcp dport 22 accept
-        iifname "private" ip saddr 10.69.4.2 tcp dport 22 accept
-      '';
       extraForwardRules = ''
         # Private guests can reach the internet, but cannot initiate LAN connections.
         iifname "private" oifname "uplink" ip saddr 10.69.4.0/24 ip daddr != 192.168.68.0/24 accept
-        # Madrid clients can reach Core's web proxy via the Deco static route.
-        iifname "uplink" oifname "private" ip saddr 192.168.68.0/24 ip daddr 10.69.4.10 tcp dport { 80, 443 } accept
+        # M clients can reach every private guest via the Deco static route.
+        iifname "uplink" oifname "private" ip saddr 192.168.68.0/24 accept
       '';
     };
   };

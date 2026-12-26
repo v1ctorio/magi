@@ -13,17 +13,20 @@
   outputs =
     { nixpkgs, disko, impermanence, ... }:
     rec {
-      packages.x86_64-linux.gateway = nixosConfigurations.gateway.config.system.build.diskoImages;
+      packages.x86_64-linux = nixpkgs.lib.mapAttrs (
+        _: host: host.config.system.build.diskoImages
+      ) nixosConfigurations;
 
       nixosConfigurations = nixpkgs.lib.genAttrs [ "gateway" "core" ] (
         hostName:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          modules = [ ./melchor/hosts/${hostName}/configuration.nix ]
-            ++ nixpkgs.lib.optionals (hostName == "gateway") [
-              disko.nixosModules.disko
-              impermanence.nixosModules.impermanence
-            ];
+          modules = [
+            disko.nixosModules.disko
+            impermanence.nixosModules.impermanence
+            ./melchor/hosts/common.nix
+            ./melchor/hosts/${hostName}/configuration.nix
+          ];
         }
       );
     };
