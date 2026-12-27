@@ -10,7 +10,7 @@ processors:
   # Leave ACME challenges, tunnel aliases and other zone records alone.
   hosts:
     class: octodns.processor.filter.NameAllowlistFilter
-    allowlist: ['*.m', core.m, gateway.m, melchor.m]
+    allowlist: ['*.m', core.m, gateway.m, media.m, melchor.m]
 
 zones:
   env.lu.:
