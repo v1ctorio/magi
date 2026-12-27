@@ -13,11 +13,8 @@
   inputs.agenix.url = "github:ryantm/agenix";
   inputs.agenix.inputs.nixpkgs.follows = "nixpkgs";
 
-  # Tier 2 on Nix: update the lock deliberately and test on Play.
-  inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
-
   outputs =
-    { nixpkgs, disko, impermanence, agenix, hermes-agent, ... }:
+    { nixpkgs, disko, impermanence, agenix, ... }:
     {
       devShells = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed (
         system:
@@ -38,7 +35,6 @@
         hostName:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          specialArgs = { inherit hermes-agent; };
           modules = [
             disko.nixosModules.disko
             impermanence.nixosModules.impermanence
