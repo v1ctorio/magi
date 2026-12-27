@@ -107,3 +107,7 @@ resource "proxmox_virtual_environment_vm" "media" {
     prevent_destroy = true
   }
 }
+
+output "debian_image" {
+  value = proxmox_download_file.debian.id
+}

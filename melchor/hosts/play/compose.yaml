@@ -1,0 +1,47 @@
+name: play
+
+services:
+  # The Obsidian vault as plain files, synced both ways with LiveSync on Core.
+  livesync:
+    image: ghcr.io/vrtmrz/livesync-cli:1.0.58-cli
+    restart: unless-stopped
+    user: "900:900"
+    environment:
+      HOME: /data
+    command: ["--vault", "/vault", "daemon"]
+    volumes:
+      - /srv/livesync:/data
+      - /srv/vault:/vault
+
+  # The same vault in a browser or phone PWA. No login: Core's Caddy asks for a passkey.
+  silverbullet:
+    image: zefhemel/silverbullet:2.12.1
+    restart: unless-stopped
+    environment:
+      PUID: 900
+      PGID: 900
+    ports: ["10.69.4.30:3000:3000"]
+    volumes:
+      - /srv/vault:/data
+
+  # Calendar. One person, no sign-in: Core's Caddy asks for a passkey.
+  # Sign-in (OIDC) would make Hermes' MCP need a token.
+  mitra:
+    image: ghcr.io/a11delavar/mitra:0.9.1
+    restart: unless-stopped
+    environment:
+      MITRA_URL: https://mitra.m.env.lu
+    ports: ["10.69.4.30:3001:3000"]
+    volumes:
+      - /srv/mitra:/app/data
+
+  # Core's Beszel Hub connects to port 45876.
+  beszel-agent:
+    image: henrygd/beszel-agent:0.18.7
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      LISTEN: 45876
+      KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE0+2LD80N9kTZLFWkG2nxesbjUrP4uXx0ZTKwnNoLmI
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

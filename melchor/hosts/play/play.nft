@@ -1,0 +1,13 @@
+# Before Docker translates published ports, so it also covers containers.
+table ip play
+flush table ip play
+table ip play {
+  chain ingress {
+    type filter hook prerouting priority -110; policy accept;
+    # The Madrid LAN gets SSH only. Tailscale arrives as 10.69.4.2.
+    ip saddr 192.168.68.0/24 tcp dport != 22 drop
+    ip saddr 192.168.68.0/24 meta l4proto != tcp drop
+    # Notes and Mitra have no login: only Core's Caddy, which asks for a passkey.
+    iifname "eth0" ip daddr 10.69.4.30 ip saddr != 10.69.4.10 tcp dport { 3000, 3001 } drop
+  }
+}

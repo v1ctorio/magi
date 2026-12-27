@@ -39,3 +39,9 @@ module "media" {
   source         = "./hosts/media"
   private_bridge = proxmox_network_linux_bridge.private.name
 }
+
+module "play" {
+  source         = "./hosts/play"
+  private_bridge = proxmox_network_linux_bridge.private.name
+  debian_image   = module.media.debian_image
+}
