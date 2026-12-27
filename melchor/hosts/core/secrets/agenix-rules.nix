@@ -7,5 +7,7 @@ in
 {
   "cloudflare-token.age" = { inherit publicKeys; };
   "couchdb.age" = { inherit publicKeys; };
+  "pocket-id.age" = { inherit publicKeys; };
+  "tinyauth.age" = { inherit publicKeys; };
   "vikunja.age" = { inherit publicKeys; };
 }

@@ -17,6 +17,7 @@ deploy host mode="switch":
     TMPDIR=/tmp nixos-rebuild {{mode}} --flake .#{{host}} --target-host vic@{{host}}.m.env.lu --build-host vic@core.m.env.lu --sudo
 
 media:
+    ssh vic@media.m.env.lu 'test $(hostname) = media'
     cd melchor/hosts/media && scp -r compose.yaml homepage proxy.nft vic@media.m.env.lu:
     ssh vic@media.m.env.lu 'sudo install -m644 proxy.nft /etc/media-proxy.nft && sudo nft -f /etc/media-proxy.nft && sudo docker compose up -d'
 

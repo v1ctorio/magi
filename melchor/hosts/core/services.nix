@@ -3,6 +3,8 @@
   age.secrets = {
     cloudflare-token.file = ./secrets/cloudflare-token.age;
     vikunja.file = ./secrets/vikunja.age;
+    pocket-id.file = ./secrets/pocket-id.age;
+    tinyauth.file = ./secrets/tinyauth.age;
     couchdb = { file = ./secrets/couchdb.age; owner = "couchdb"; };
   };
 
@@ -15,12 +17,52 @@
     };
     environmentFile = config.age.secrets.cloudflare-token.path;
     globalConfig = "acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}";
-    virtualHosts = {
+    virtualHosts = let
+      # Only for apps without a login of their own: ask for a Pocket ID passkey first.
+      # services with a login are reached directly
+      private = upstream: {
+        extraConfig = ''
+          forward_auth :3000 {
+            uri /api/auth/caddy
+          }
+          reverse_proxy ${upstream}
+        '';
+      };
+      media = port: "media.m.env.lu:${toString port}";
+    in {
+      "id.m.env.lu".extraConfig = "reverse_proxy :1411";
+      "auth.m.env.lu".extraConfig = "reverse_proxy :3000";
       "beszel.m.env.lu".extraConfig = "reverse_proxy :8090";
       "vikunja.m.env.lu".extraConfig = "reverse_proxy :3456";
       "obsidian.m.env.lu".extraConfig = "reverse_proxy :5984";
-      "home.m.env.lu".extraConfig = "reverse_proxy 10.69.4.20:8082";
-      "tv.m.env.lu".extraConfig = "reverse_proxy 10.69.4.20:8096";
+      "home.m.env.lu" = private (media 8082);
+      "bazarr.m.env.lu" = private (media 6767);
+    };
+  };
+
+  # Passkey sign-in (OIDC) for every app.
+  services.pocket-id = {
+    enable = true;
+    settings = { APP_URL = "https://id.m.env.lu"; HOST = "127.0.0.1"; TRUST_PROXY = true; ANALYTICS_DISABLED = true; };
+    credentials.ENCRYPTION_KEY = config.age.secrets.pocket-id.path;
+  };
+
+  # Caddy's forward_auth asks Tinyauth, which signs in with Pocket ID. Its cookie covers *.m.env.lu.
+  services.tinyauth = {
+    enable = true;
+    environmentFile = config.age.secrets.tinyauth.path; # client ID and secret from Pocket ID
+    settings = {
+      APPURL = "https://auth.m.env.lu";
+      SERVER_ADDRESS = "127.0.0.1";
+      AUTH_SECURECOOKIE = true;
+      AUTH_SESSIONEXPIRY = 2592000;
+      OAUTH_AUTOREDIRECT = "pocketid";
+      OAUTH_PROVIDERS_POCKETID_NAME = "Pocket ID";
+      OAUTH_PROVIDERS_POCKETID_AUTHURL = "https://id.m.env.lu/authorize";
+      OAUTH_PROVIDERS_POCKETID_TOKENURL = "https://id.m.env.lu/api/oidc/token";
+      OAUTH_PROVIDERS_POCKETID_USERINFOURL = "https://id.m.env.lu/api/oidc/userinfo";
+      OAUTH_PROVIDERS_POCKETID_REDIRECTURL = "https://auth.m.env.lu/api/oauth/callback/pocketid";
+      OAUTH_PROVIDERS_POCKETID_SCOPES = "openid email profile";
     };
   };
 

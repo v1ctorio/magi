@@ -42,7 +42,7 @@ services:
     image: navidrome/navidrome:latest
     user: "1000:1000"
     restart: unless-stopped
-    ports: ["${PLAYBACK_IP:-127.0.0.1}:4533:4533"]
+    ports: ["10.69.4.20:4533:4533"]
     volumes:
       - /srv/appdata/navidrome:/data
       - /srv/data/media/music:/music:ro
@@ -51,14 +51,14 @@ services:
     image: ghcr.io/seerr-team/seerr:latest
     init: true
     restart: unless-stopped
-    ports: ["127.0.0.1:5055:5055"]
+    ports: ["10.69.4.20:5055:5055"]
     volumes:
       - /srv/appdata/seerr:/app/config
 
   qbittorrent:
     <<: *arr
     image: lscr.io/linuxserver/qbittorrent:latest
-    ports: ["127.0.0.1:8080:8080"]
+    ports: ["10.69.4.20:8080:8080"]
     volumes:
       - /srv/appdata/qbittorrent:/config
       - /srv/data/torrents:/data/torrents
@@ -66,14 +66,14 @@ services:
   prowlarr:
     <<: *arr
     image: lscr.io/linuxserver/prowlarr:latest
-    ports: ["127.0.0.1:9696:9696"]
+    ports: ["10.69.4.20:9696:9696"]
     volumes:
       - /srv/appdata/prowlarr:/config
 
   sonarr:
     <<: *arr
     image: lscr.io/linuxserver/sonarr:latest
-    ports: ["127.0.0.1:8989:8989"]
+    ports: ["10.69.4.20:8989:8989"]
     volumes:
       - /srv/appdata/sonarr:/config
       - /srv/data:/data
@@ -81,7 +81,7 @@ services:
   radarr:
     <<: *arr
     image: lscr.io/linuxserver/radarr:latest
-    ports: ["127.0.0.1:7878:7878"]
+    ports: ["10.69.4.20:7878:7878"]
     volumes:
       - /srv/appdata/radarr:/config
       - /srv/data:/data
@@ -89,7 +89,7 @@ services:
   bazarr:
     <<: *arr
     image: lscr.io/linuxserver/bazarr:latest
-    ports: ["127.0.0.1:6767:6767"]
+    ports: ["10.69.4.20:6767:6767"]
     volumes:
       - /srv/appdata/bazarr:/config
       - /srv/data/media/tv:/data/media/tv
