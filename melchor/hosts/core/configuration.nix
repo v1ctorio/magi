@@ -16,7 +16,6 @@
   };
   environment.persistence."/persist".directories = [ "/var/lib" "/srv" ];
 
-  virtualisation.docker.enable = true;
   services.beszel.hub = {
     enable = true;
     host = "0.0.0.0";
@@ -27,6 +26,7 @@
       systems = [
         { name = "core"; host = "core.m.env.lu"; }
         { name = "gateway"; host = "gateway.m.env.lu"; }
+        { name = "media"; host = "media.m.env.lu"; }
         { name = "play"; host = "play.m.env.lu"; }
       ];
     });
