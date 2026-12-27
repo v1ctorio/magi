@@ -31,6 +31,7 @@ services:
     restart: unless-stopped
     environment:
       MITRA_URL: https://mitra.m.env.lu
+      TZ: Europe/Madrid # MCP's get_context reports the server's zone
     ports: ["10.69.4.30:3001:3000"]
     volumes:
       - /srv/mitra:/app/data
