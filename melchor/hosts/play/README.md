@@ -81,13 +81,33 @@ Sign-in is Pocket ID: a public PKCE client with callback
 `https://hermes.m.env.lu/auth/callback`, limited to Vic. In Hermes Mobile:
 address `https://hermes.m.env.lu`, method Browser.
 
+### Media inbox
+
+As Hermes, generate a dedicated key with `ssh-keygen -t ed25519 -f ~/.ssh/inbox`.
+Configure SSH alias `magi-inbox` for `vic@10.69.4.20` with that identity,
+`BatchMode yes` and a verified Media host key. On Media add the public key to
+Vic's `authorized_keys` with this prefix on the same line:
+
+```
+from="10.69.4.30",restrict,command="sudo -n /usr/bin/docker compose exec -T -e INBOX_MODE=\"$SSH_ORIGINAL_COMMAND\" inbox python inbox_mcp.py"
+```
+
+As Hermes on Play:
+
+```sh
+hermes config set mcp_servers.inbox.command /usr/bin/ssh
+hermes config set mcp_servers.inbox.args '["-T", "magi-inbox"]'
+hermes mcp test inbox
+systemctl --user restart hermes-gateway
+```
+
 ## Agents
 
 In `sudo machinectl shell agent@`:
 
 ```sh
 curl -fsSL https://t3.codes/install.sh | sh
-t3 up --lan --yes    # service on :3773; or T3 Connect
+t3 up --lan --yes    # service on :3773, https://t3.m.env.lu through Core
 t3 pair
 ```
 
