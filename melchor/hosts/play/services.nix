@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 let
   ip = "10.69.4.30";
 in
@@ -13,10 +13,17 @@ in
     "d /srv/livesync 0700 vault vault - -"
     "d /srv/mitra 0700 root root - -"
     "A+ /srv/vault - - - - u:hermes:rX,d:u:hermes:rX"
-    "A+ /srv/vault/agent - - - - u:hermes:rwX,d:u:hermes:rwX"
+    # Explicit masks: otherwise the inherited mask stays r-x from the rule above.
+    "A+ /srv/vault/agent - - - - u:hermes:rwX,d:u:hermes:rwX,m::rwx,d:m::rwx"
     "d /home/hermes/workspace 0755 hermes users - -"
-    "L+ /home/hermes/workspace/AGENTS.md - - - - ${./hermes.md}"
   ];
+
+  # A copy, not a link: Hermes ignores context files that resolve outside the workspace.
+  systemd.services.hermes-agents-md = {
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig.Type = "oneshot";
+    script = "install -m 444 ${./hermes.md} /home/hermes/workspace/AGENTS.md";
+  };
 
   virtualisation.oci-containers.containers = {
     livesync = {
@@ -49,5 +56,6 @@ in
   systemd.services.silverbullet.serviceConfig.UMask = "0007";
 
   # Hermes installs and configures itself as this user (see README).
-  users.users.hermes = { isNormalUser = true; linger = true; };
+  # Its own Chromium is a generic Linux build that cannot start on NixOS.
+  users.users.hermes = { isNormalUser = true; linger = true; packages = [ pkgs.chromium ]; };
 }

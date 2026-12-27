@@ -28,6 +28,8 @@ hermes auth add nous          # Webapp and Mobile sign-in
 hermes config set terminal.cwd /home/hermes/workspace
 hermes config set webapp.host 10.69.4.30
 hermes config set dashboard.trusted_proxies '[10.69.4.10]'
+hermes config set browser.executable_path /etc/profiles/per-user/hermes/bin/chromium
+hermes config set browser.cloud_provider local   # else Nous picks Browser Use cloud
 hermes mcp add mitra --url http://10.69.4.30:3001/api/mcp
 hermes webapp register --public-url https://hermes.m.env.lu
 hermes gateway install
