@@ -37,6 +37,7 @@
       "obsidian.m.env.lu".extraConfig = "reverse_proxy :5984";
       "home.m.env.lu".extraConfig = "reverse_proxy ${media 8082}";
       "bazarr.m.env.lu" = private (media 6767);
+      "inbox.m.env.lu" = private (media 8083);
     };
   };
 

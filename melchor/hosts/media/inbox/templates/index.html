@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox · Magi</title>
+<style>
+*{box-sizing:border-box}
+body{background:#111619;color:#e5ebe8;font:16px/1.5 system-ui;margin:7vh auto;padding:0 5%;max-width:940px}
+small,summary{color:#9eafaf}h1{font-size:2.3rem;letter-spacing:-.05em;margin:.2em 0 .6em}
+input,button{font:inherit;max-width:100%;border-radius:8px;border:0;padding:.7em}
+input[type=text],input[type=search]{background:#1c2429;color:inherit;border:1px solid #39454b;width:100%}
+button{background:#a4edcd;color:#10221d;font-weight:600;cursor:pointer}
+section,article{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap;padding:1.2em 0;border-bottom:1px solid #344047}
+article div{flex:1;min-width:14em;overflow-wrap:anywhere}article:target{background:#1a2b29}
+article button{background:#283739;color:#a4edcd}summary{cursor:pointer}
+[hidden]{display:none}#search{margin-top:2em}strong{color:#ffc788}
+output{display:block;color:#a4edcd;margin:.4em 0}
+progress{display:block;width:100%;accent-color:#a4edcd}
+</style>
+<small>MAGI &nbsp; / &nbsp; MEDIA</small>
+<h1>Download inbox</h1>
+{% if not ready %}<p>Waiting for a Hack Club API key. Saved downloads will queue after setup.</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+<input type="text" name="magnet" placeholder="Paste a magnet link" aria-label="Magnet link" autocomplete="off">
+<section>
+<label>or <input type="file" name="torrent" accept=".torrent"></label>
+<button>Archive &amp; queue</button>
+</section>
+</form>
+<input id="search" type="search" placeholder="Search archive by title, ID or hash" aria-label="Search archive">
+<main>
+{% for item in items %}
+<article id="{{ item.hash }}">
+<div>
+<b>{{ item.name }}</b><br>
+<small>{{ item.added[:10] }} {% if item.size %} · {{ (item.size / 1073741824)|round(2) }} GiB{% endif %}</small>
+<output>{{ 'Saved · waiting for qBittorrent' if item.status == 'Pending' else item.status }}</output>
+{% if item.status.endswith('%') %}
+<progress max="100" value="{{ item.status.split()[-1][:-1] }}" aria-label="Download progress"></progress>
+{% endif %}
+{% if item.missing %}<strong>Library files missing</strong>{% endif %}
+<details><summary>Source and files</summary>{{ item.hash }}
+{% for file in item.files %}<br>{{ file }}{% endfor %}
+</details>
+</div>
+<form method="post" action="/retry/{{ item.hash }}"><button>{{ 'Restore' if item.missing else 'Retry' }}</button></form>
+</article>
+{% else %}
+<p>Your saved downloads will appear here.</p>
+{% endfor %}
+</main>
+<script>
+const search = document.querySelector('#search')
+search.oninput = () => document.querySelectorAll('article').forEach(row => {
+  row.hidden = !row.textContent.toLowerCase().includes(search.value.toLowerCase())
+})
+const archive = document.querySelector('main')
+setInterval(async () => {
+  if (document.hidden) return
+  const response = await fetch('/', {cache: 'no-store'})
+  if (!response.ok || response.redirected) return
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html')
+  for (const row of archive.querySelectorAll('article:has(details[open])')) {
+    const details = page.getElementById(row.id)?.querySelector('details')
+    if (details) details.open = true
+  }
+  archive.replaceChildren(...page.querySelector('main').children)
+  search.oninput()
+}, 5000)
+</script>
+</html>

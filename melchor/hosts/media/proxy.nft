@@ -4,6 +4,6 @@ flush table ip media_proxy
 table ip media_proxy {
   chain ingress {
     type filter hook prerouting priority -110; policy accept;
-    iifname "eth0" ip daddr 10.69.4.20 ip saddr != 10.69.4.10 tcp dport { 6767, 8082 } drop
+    iifname "eth0" ip daddr 10.69.4.20 ip saddr != 10.69.4.10 tcp dport { 6767, 8082, 8083 } drop
   }
 }

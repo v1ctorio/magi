@@ -18,8 +18,8 @@ deploy host mode="switch":
 
 media:
     ssh vic@media.m.env.lu 'test $(hostname) = media'
-    cd melchor/hosts/media && scp -r compose.yaml homepage proxy.nft vic@media.m.env.lu:
-    ssh vic@media.m.env.lu 'sudo install -m644 proxy.nft /etc/media-proxy.nft && sudo nft -f /etc/media-proxy.nft && sudo docker compose up -d'
+    cd melchor/hosts/media && scp -r compose.yaml homepage inbox proxy.nft vic@media.m.env.lu:
+    ssh vic@media.m.env.lu 'sudo install -m644 proxy.nft /etc/media-proxy.nft && sudo nft -f /etc/media-proxy.nft && sudo docker compose up -d --build'
 
 secret host name:
     cd melchor/hosts/{{host}}/secrets && nix run github:ryantm/agenix -- -e {{name}}.age

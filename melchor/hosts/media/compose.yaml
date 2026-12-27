@@ -94,3 +94,13 @@ services:
       - /srv/appdata/bazarr:/config
       - /srv/data/media/tv:/data/media/tv
       - /srv/data/media/movies:/data/media/movies
+
+  inbox:
+    profiles: [inbox]
+    build: ./inbox
+    restart: unless-stopped
+    ports: ["10.69.4.20:8083:8083"]
+    volumes:
+      - /run/inbox:/run/inbox:ro
+      - /srv/appdata/inbox:/data
+      - /srv/data:/volume
