@@ -80,4 +80,5 @@ def organize(source, library):
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
             os.link(video, target)
-    return [str(p.relative_to(library)) for p in links]
+    return {str(target.relative_to(library)): str(video.relative_to(source.parent))
+            for target, video in links.items()}

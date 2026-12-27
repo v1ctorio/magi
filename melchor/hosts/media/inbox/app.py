@@ -14,6 +14,7 @@ from flask import Flask, abort, redirect, render_template, request
 from waitress import serve
 
 import organize
+import spanish
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
@@ -35,7 +36,7 @@ def init():
         db.execute("""CREATE TABLE IF NOT EXISTS sources (
             hash TEXT PRIMARY KEY, name TEXT, magnet TEXT, torrent BLOB,
             added TEXT DEFAULT CURRENT_TIMESTAMP, status TEXT DEFAULT 'Pending',
-            paths TEXT DEFAULT '[]', size INTEGER)""")
+            paths TEXT DEFAULT '{}', size INTEGER)""")
 
 
 def identify(magnet, torrent):
@@ -56,22 +57,66 @@ def identify(magnet, torrent):
     return key, name or key
 
 
+@app.get("/language/<lang>")
+def language(lang):
+    if lang not in ("en", "es"):
+        abort(404)
+    response = redirect("/")
+    response.set_cookie("language", lang, max_age=31536000, secure=True, httponly=True, samesite="Lax")
+    return response
+
+
+@app.context_processor
+def translations():
+    lang = request.cookies.get("language")
+    if lang not in ("en", "es"):
+        languages = (tag.lower().split("-")[0] for tag, quality in request.accept_languages if quality)
+        lang = next((code for code in languages if code in ("en", "es")), "en")
+
+    def translate(text):
+        return spanish.TEXT.get(text, text) if lang == "es" else text
+
+    def status(text):
+        state, separator, progress = text.partition(" · ")
+        return translate(state) + separator + progress
+
+    def metadata(item):
+        date = item["added"][:10]
+        if lang == "es":
+            date = "/".join(reversed(date.split("-")))
+        if not item["size"]:
+            return date
+        size = str(round(item["size"] / 1024**3, 2))
+        if lang == "es":
+            size = size.replace(".", ",")
+        return f"{date} · {size} GiB"
+
+    return dict(lang=lang, t=translate, status=status, metadata=metadata)
+
+
+@app.errorhandler(413)
+def too_large(error):
+    return index("Upload exceeds 16 MiB."), 413
+
+
 @app.before_request
 def check_origin():
     if request.method == "POST" and request.headers.get("Origin") != "https://inbox.m.env.lu":
-        abort(403)
+        return render_template("index.html", error="Request denied.", ready=True, items=[]), 403
 
 
 @app.get("/")
-def index():
+def index(error=None):
     with closing(connect()) as db:
         rows = db.execute("SELECT hash,name,added,status,paths,size FROM sources ORDER BY rowid DESC")
         items = []
         for row in rows:
             paths = json.loads(row["paths"])
-            missing = any(not (LIBRARY / p).is_file() for p in paths)
+            if isinstance(paths, list):  # Older imports only stored the destination.
+                paths = dict.fromkeys(paths)
+            missing = {path for path in paths if not (LIBRARY / path).is_file()}
             items.append(dict(row) | {"files": paths, "missing": missing})
-    return render_template("index.html", items=items, ready=organize.KEY.is_file())
+    return render_template("index.html", items=items, error=error, ready=organize.KEY.is_file())
 
 
 @app.post("/")
@@ -80,11 +125,19 @@ def add():
     upload = request.files.get("torrent")
     torrent = upload.read() if upload else b""
     if bool(magnet) == bool(torrent):
-        abort(400, "Choose one magnet or torrent file.")
+        return index("Choose one magnet or torrent file."), 400
+    try:
+        key = save_source(magnet, torrent)
+    except ValueError as error:
+        return index(str(error)), 400
+    return redirect("/#" + key, 303)
+
+
+def save_source(magnet, torrent):
     try:
         key, name = identify(magnet, torrent)
     except (RuntimeError, ValueError, TypeError, OverflowError):
-        abort(400, "Invalid torrent or magnet.")
+        raise ValueError("Invalid torrent or magnet.") from None
     with closing(connect()) as db:
         db.execute("""
             INSERT INTO sources(hash, name, magnet, torrent) VALUES (?, ?, ?, ?)
@@ -92,13 +145,22 @@ def add():
                 magnet = coalesce(excluded.magnet, sources.magnet),
                 torrent = coalesce(excluded.torrent, sources.torrent)
         """, (key, name, magnet or None, torrent or None))
-    return redirect("/#" + key, 303)
+    return key
+
+
+def retry_source(key):
+    with closing(connect()) as db:
+        result = db.execute("UPDATE sources SET status='Pending' WHERE hash=?", (key,))
+        if not result.rowcount:
+            raise ValueError("Unknown download")
 
 
 @app.post("/retry/<key>")
 def retry(key):
-    with closing(connect()) as db:
-        db.execute("UPDATE sources SET status='Pending' WHERE hash=?", (key,))
+    try:
+        retry_source(key)
+    except ValueError:
+        return index("Unknown download"), 404
     return redirect("/#" + key, 303)
 
 
