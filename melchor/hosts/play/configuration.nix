@@ -25,9 +25,9 @@
     ip saddr 192.168.68.0/24 tcp dport 22 accept
   '';
 
-  # Workspace for long-running agents. T3 Code and the agent CLIs install
-  # themselves into /home/vic as user services, so they need linger and nix-ld.
-  users.users.vic.linger = true;
+  # Long-running agents (T3 Code, agent CLIs) run as their own user, without sudo.
+  # They install themselves as user services, so they need linger and nix-ld.
+  users.users.agent = { isNormalUser = true; linger = true; };
   programs.nix-ld.enable = true;
   environment.systemPackages = with pkgs; [ nodejs tmux gh ];
 }
