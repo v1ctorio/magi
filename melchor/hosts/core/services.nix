@@ -35,7 +35,7 @@
       "beszel.m.env.lu".extraConfig = "reverse_proxy :8090";
       "vikunja.m.env.lu".extraConfig = "reverse_proxy :3456";
       "obsidian.m.env.lu".extraConfig = "reverse_proxy :5984";
-      "home.m.env.lu" = private (media 8082);
+      "home.m.env.lu".extraConfig = "reverse_proxy ${media 8082}";
       "bazarr.m.env.lu" = private (media 6767);
     };
   };
@@ -65,6 +65,8 @@
       OAUTH_PROVIDERS_POCKETID_SCOPES = "openid email profile";
     };
   };
+  # agenix doesn't restart services when a secret changes.
+  systemd.services.tinyauth.restartTriggers = [ ./secrets/tinyauth.age ];
 
   services.vikunja = {
     enable = true;
