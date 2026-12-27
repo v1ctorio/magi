@@ -31,7 +31,7 @@
         }
       );
 
-      nixosConfigurations = nixpkgs.lib.genAttrs [ "gateway" "core" "play" ] (
+      nixosConfigurations = nixpkgs.lib.genAttrs [ "gateway" "core" ] (
         hostName:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
