@@ -36,20 +36,29 @@ replicate to every device.
 
 ## Hermes
 
-Config is declarative: `hermes setup` and `hermes config set` refuse to run.
-Logins are interactive and stay in `/var/lib/hermes`:
+Hermes installs, updates and configures itself as the `hermes` user, like on
+any Linux box. Nix only gives that user read access to the vault (write in
+`agent/`) and links `hermes.md` as `~/workspace/AGENTS.md`.
 
 ```sh
-sudo -u hermes -i
+sudo -iu hermes
+curl -fsSL https://hermesagent.com/install.sh | bash
+hermes setup                  # pick openai-codex (ChatGPT subscription)
 hermes auth add nous          # Webapp and Mobile sign-in
-hermes webapp register --public-url https://hermes.m.env.lu
-hermes auth add openai-codex  # ChatGPT subscription as the model provider
-exit
 ```
 
-Then set `settings.model` (`provider = "openai-codex"` and a model) in
-`services.nix` and `just deploy play`. In Hermes Mobile, choose a self-hosted server:
-`https://hermes.m.env.lu`.
+Add to `~/.hermes/config.yaml`:
+
+```yaml
+terminal: { cwd: /home/hermes/workspace }
+webapp: { enabled: true, host: 10.69.4.30, port: 9120 }
+dashboard: { trusted_proxies: [10.69.4.10] }
+mcp_servers: { mitra: { url: http://10.69.4.30:3001/api/mcp } }
+```
+
+Then `hermes webapp register --public-url https://hermes.m.env.lu` and
+`hermes gateway install` (a user service). In Hermes Mobile, choose a
+self-hosted server: `https://hermes.m.env.lu`.
 
 ## Agents
 

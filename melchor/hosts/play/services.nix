@@ -1,12 +1,10 @@
-{ hermes-agent, ... }:
+{ ... }:
 let
   ip = "10.69.4.30";
 in
 {
-  imports = [ hermes-agent.nixosModules.default ];
-
   # The Obsidian vault as plain files, synced both ways with LiveSync on Core.
-  # Group vault can write it. Only agent/ is writable for Hermes.
+  # Group vault can write it. Hermes can read it and write only to agent/.
   users.users.vault = { isSystemUser = true; group = "vault"; uid = 900; };
   users.groups.vault.gid = 900;
   systemd.tmpfiles.rules = [
@@ -14,6 +12,10 @@ in
     "d /srv/vault/agent 2770 vault vault - -"
     "d /srv/livesync 0700 vault vault - -"
     "d /srv/mitra 0700 root root - -"
+    "A+ /srv/vault - - - - u:hermes:rX,d:u:hermes:rX"
+    "A+ /srv/vault/agent - - - - u:hermes:rwX,d:u:hermes:rwX"
+    "d /home/hermes/workspace 0755 hermes users - -"
+    "L+ /home/hermes/workspace/AGENTS.md - - - - ${./hermes.md}"
   ];
 
   virtualisation.oci-containers.containers = {
@@ -46,19 +48,6 @@ in
   };
   systemd.services.silverbullet.serviceConfig.UMask = "0007";
 
-  services.hermes-agent = {
-    enable = true;
-    addToSystemPackages = true;
-    workingDirectory = "/var/lib/hermes/workspace";
-    documents."AGENTS.md" = ./hermes.md;
-    mcpServers.mitra.url = "http://${ip}:3001/api/mcp";
-    settings = {
-      # Desktop and mobile apps connect here. Remote binds require sign-in.
-      webapp = { enabled = true; host = ip; port = 9120; public_url = "https://hermes.m.env.lu"; };
-      dashboard.trusted_proxies = [ "10.69.4.10" ];
-    };
-  };
-  users.users.hermes.extraGroups = [ "vault" ];
-  # The unit runs with ProtectSystem=strict, so the vault is read-only except agent/.
-  systemd.services.hermes-agent.serviceConfig.ReadWritePaths = [ "/srv/vault/agent" ];
+  # Hermes installs and configures itself as this user (see README).
+  users.users.hermes = { isNormalUser = true; linger = true; };
 }
