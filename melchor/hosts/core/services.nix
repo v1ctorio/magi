@@ -42,6 +42,7 @@
       "notes.m.env.lu" = private (play 3000);
       "mitra.m.env.lu" = private (play 3001);
       "hermes.m.env.lu".extraConfig = "reverse_proxy ${play 9120}";
+      "t3.m.env.lu".extraConfig = "reverse_proxy ${play 3773}"; # T3 Code; pairing is its login
     };
   };
 
