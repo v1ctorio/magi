@@ -23,8 +23,8 @@ media:
 
 play:
     ssh vic@play.m.env.lu 'test $(hostname) = play'
-    cd melchor/hosts/play && scp compose.yaml play.nft hermes.md vic@play.m.env.lu:
-    ssh vic@play.m.env.lu 'sudo install -m644 play.nft /etc/play.nft && sudo nft -f /etc/play.nft && sudo install -m444 hermes.md /home/hermes/workspace/AGENTS.md && sudo docker compose up -d'
+    cd melchor/hosts/play && scp compose.yaml play.nft hermes.md life.md vic@play.m.env.lu:
+    ssh vic@play.m.env.lu 'sudo install -m644 play.nft /etc/play.nft && sudo nft -f /etc/play.nft && sudo install -m444 hermes.md /home/hermes/workspace/AGENTS.md && sudo install -o hermes -g hermes -m600 life.md /home/hermes/.hermes/profiles/lucas/SOUL.md && sudo docker compose up -d'
 
 secret host name:
     cd melchor/hosts/{{host}}/secrets && nix run github:ryantm/agenix -- -e {{name}}.age

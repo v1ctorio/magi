@@ -1,3 +1,4 @@
 github runner on core: deploy on push to main (first: require approval for all external contributors, create token)
 restic backups on core (local, on a hd for now)
 komodo on core: manage the compose stacks on media and play (docker comes back with it)
+emergency access for Madrid: buy an IP-KVM + UPS (<50€ each), write down how to recover on the next visit
