@@ -9,7 +9,7 @@ dns *args:
     octodns-sync --config-file=dns/config.yaml {{args}}
 
 tf *args:
-    cd melchor && terraform {{args}}
+    cd melchor && TF_VAR_cloudflare_token=$CLOUDFLARE_API_TOKEN terraform {{args}}
 
 # TMPDIR: macOS limits socket paths, and nix develop's is too long.
 # Apply a NixOS host; mode `test` lasts until the next reboot

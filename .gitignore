@@ -10,6 +10,7 @@ crash.*.log
 *.env
 /result
 /result-*
-# LLM generated artifacts
-slop/
-AGENTS.md
+# Private repo (magi-lock) and links into it
+/lock/
+/slop
+/AGENTS.md

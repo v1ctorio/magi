@@ -12,7 +12,25 @@ terraform {
 # Set PROXMOX_VE_API_TOKEN in the environment.
 provider "proxmox" {
   endpoint = "https://melchor.m.env.lu:8006/"
-  insecure = true
+}
+
+variable "cloudflare_token" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+resource "proxmox_acme_dns_plugin" "cloudflare" {
+  plugin          = "cloudflare"
+  api             = "cf"
+  data_wo         = { CF_Token = var.cloudflare_token }
+  data_wo_version = 1
+}
+
+resource "proxmox_acme_certificate" "melchor" {
+  node_name = "melchor"
+  account   = "default"
+  domains   = [{ domain = "melchor.m.env.lu", plugin = proxmox_acme_dns_plugin.cloudflare.plugin }]
 }
 
 resource "proxmox_network_linux_bridge" "private" {

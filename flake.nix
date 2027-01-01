@@ -13,8 +13,10 @@
   inputs.agenix.url = "github:ryantm/agenix";
   inputs.agenix.inputs.nixpkgs.follows = "nixpkgs";
 
+  inputs.lock.url = "git+https://github.com/v1ctorio/magi-lock.git";
+
   outputs =
-    { nixpkgs, disko, impermanence, agenix, ... }:
+    { nixpkgs, disko, impermanence, agenix, lock, ... }:
     {
       devShells = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed (
         system:
@@ -41,6 +43,7 @@
             agenix.nixosModules.default
             ./melchor/hosts/common.nix
             ./melchor/hosts/${hostName}/configuration.nix
+            (lock.nixosModules.${hostName} or { })
           ];
         }
       );

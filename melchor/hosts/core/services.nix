@@ -35,6 +35,7 @@
       "auth.m.env.lu".extraConfig = "reverse_proxy :3000";
       "beszel.m.env.lu".extraConfig = "reverse_proxy :8090";
       "vikunja.m.env.lu".extraConfig = "reverse_proxy :3456";
+      "git.m.env.lu".extraConfig = "reverse_proxy :3100";
       "obsidian.m.env.lu".extraConfig = "reverse_proxy :5984";
       "home.m.env.lu".extraConfig = "reverse_proxy ${media 8082}";
       "bazarr.m.env.lu" = private (media 6767);
@@ -42,7 +43,9 @@
       "notes.m.env.lu" = private (play 3000);
       "mitra.m.env.lu" = private (play 3001);
       "hermes.m.env.lu".extraConfig = "reverse_proxy ${play 9120}";
+      "monica.m.env.lu".extraConfig = "reverse_proxy ${play 3002}";
       "t3.m.env.lu".extraConfig = "reverse_proxy ${play 3773}"; # T3 Code; pairing is its login
+      "p3.m.env.lu".extraConfig = "reverse_proxy ${play 3774}"; # p3 as Hermes; pairing is its login
     };
   };
 
@@ -80,6 +83,14 @@
     frontendScheme = "https";
     frontendHostname = "vikunja.m.env.lu";
     environmentFiles = [ config.age.secrets.vikunja.path ];
+  };
+
+  services.forgejo = {
+    enable = true;
+    settings = {
+      server = { DOMAIN = "git.m.env.lu"; ROOT_URL = "https://git.m.env.lu/"; HTTP_ADDR = "127.0.0.1"; HTTP_PORT = 3100; };
+      service.DISABLE_REGISTRATION = true;
+    };
   };
 
   # Obsidian LiveSync

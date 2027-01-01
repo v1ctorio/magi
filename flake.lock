@@ -82,6 +82,21 @@
         "type": "github"
       }
     },
+    "lock": {
+      "locked": {
+        "lastModified": 1798649895,
+        "narHash": "sha256-yzDCjif1BCt8M4GEGZiFYwnFoxorTyADwhXUMPJeJEk=",
+        "ref": "refs/heads/main",
+        "rev": "92fa1441a43b507caf4223f038632fb0a881213c",
+        "revCount": 1,
+        "type": "git",
+        "url": "https://github.com/v1ctorio/magi-lock.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://github.com/v1ctorio/magi-lock.git"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798067562,
@@ -103,6 +118,7 @@
         "agenix": "agenix",
         "disko": "disko",
         "impermanence": "impermanence",
+        "lock": "lock",
         "nixpkgs": "nixpkgs"
       }
     }
