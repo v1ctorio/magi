@@ -1,6 +1,6 @@
 # Play
 
-Notes (`notes.m`), the Mitra calendar (`mitra.m`), Hermes (`hermes.m`) and
+Notes (`notes.m`), the Mitra calendar (`mitra.m`), Monica (`monica.m`), Hermes (`hermes.m`) and
 long-running agents on Debian 13. Agents get no sudo: Vic installs packages.
 After a change here, run `just play`.
 
@@ -33,6 +33,19 @@ Terraform boots Debian 13. SSH in as `vic@play.m.env.lu`.
 4. Install `play.conf` as `/etc/systemd/system/docker.service.d/play.conf` and run
    `sudo systemctl daemon-reload`. Then `just play` from the Mac.
 
+## Monica
+
+`monica.env` sits next to `compose.yaml` on Play, root-only and not in git:
+
+```
+APP_KEY=base64:<openssl rand -base64 32>
+DB_PASSWORD=<openssl rand -hex 24>
+MYSQL_PASSWORD=<same as DB_PASSWORD>
+```
+
+Keep a copy of `APP_KEY` off the server: without it the encrypted data is lost.
+Data is in the Docker volumes `play_monica-storage` and `play_monica-db`.
+
 ## Vault
 
 In Obsidian, LiveSync → Copy setup URI. Then on Play:
@@ -44,7 +57,15 @@ echo 'passphrase' | $run setup 'obsidian://setuplivesync?settings=…'
 sudo docker compose restart livesync
 ```
 
-Deletions replicate to every device.
+Deletions replicate to every device. `vault-backup` snapshots `/srv/vault` every hour
+(48 hourly, 30 daily, 12 monthly) in `/srv/vault-backup`. To get a file back:
+
+```sh
+b="sudo docker compose exec -T vault-backup restic"
+$b snapshots
+$b find 'Note.md'
+$b dump <snapshot> /vault/path/Note.md > Note.md   # or: $b restore <snapshot> --target /repo/restore --include /vault/folder
+```
 
 ## Hermes
 
@@ -100,6 +121,38 @@ hermes config set mcp_servers.inbox.args '["-T", "magi-inbox"]'
 hermes mcp test inbox
 systemctl --user restart hermes-gateway
 ```
+
+## p3
+
+p3 (the T3 Code fork, `git.m.env.lu/vic/p3`) runs as `hermes`, next to Hermes, so its agents get
+Hermes' vault access: `https://p3.m.env.lu`, pairing is its login.
+
+Install: copy the code and a server build from a p3 checkout on the Mac (update: the same, then
+`vp i` and `systemctl --user restart p3`):
+
+```sh
+vp i && vp run --filter t3 build
+git archive HEAD | ssh vic@play.m.env.lu 'sudo -u hermes tar -x -C /home/hermes/p3'
+tar -C apps/server -c dist | ssh vic@play.m.env.lu 'sudo -u hermes sh -c "rm -rf ~/p3/apps/server/dist && tar -x -C ~/p3/apps/server"'
+```
+
+As Hermes, with [`p3.service`](p3.service) in `~/.config/systemd/user/`:
+
+```sh
+curl -fsSL https://vite.plus | bash && . ~/.config/vite-plus/env
+cd ~/p3 && vp env on && vp i      # Node 26 for hermes only
+systemctl --user enable --now p3
+node apps/server/dist/bin.mjs pair
+```
+
+Sign in to Codex in p3. `~/.t3/userdata/settings.json` has agent mode on, agents in
+`/srv/vault/agent`, notes from `/srv/vault`, and the `inbox` (SSH `magi-inbox`) and `mitra`
+(`http://10.69.4.30:3001/api/mcp`) MCP servers. p3 can't hide single MCP tools, so Mitra's delete
+tools are only forbidden in Lucas' instructions.
+
+Agents `Lucas` (shared) and `Mundane` (isolated) read `agent/<name>/AGENTS.md` in the vault: edit
+it in Obsidian or in p3 (Settings → Agents → Persona). First versions are in `lock/play/p3/`.
+More, for whoever runs it: `/home/hermes/p3.md` on Play.
 
 ## Agents
 

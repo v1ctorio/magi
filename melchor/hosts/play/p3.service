@@ -1,0 +1,17 @@
+[Unit]
+Description=p3 server
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+WorkingDirectory=%h
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TMPDIR=%h/.cache/tmp
+ExecStartPre=/usr/bin/mkdir -p %h/.cache/tmp
+ExecStart=%h/.local/share/vite-plus/js_runtime/node/26.15.1/bin/node %h/p3/apps/server/dist/bin.mjs serve --host 10.69.4.30 --port 3774
+KillMode=mixed
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
