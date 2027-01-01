@@ -13,6 +13,17 @@ services:
       - /srv/livesync:/data
       - /srv/vault:/vault
 
+  vault-backup:
+    image: restic/restic:0.18.0
+    restart: unless-stopped
+    environment:
+      RESTIC_REPOSITORY: /repo
+      RESTIC_PASSWORD: vault
+    entrypoint: ["sh", "-c", "restic cat config >/dev/null 2>&1 || restic init; while :; do restic backup -q /vault && restic forget -q --prune --keep-hourly 48 --keep-daily 30 --keep-monthly 12; sleep 3600; done"]
+    volumes:
+      - /srv/vault-backup:/repo
+      - /srv/vault:/vault:ro
+
   # The same vault in a browser or phone PWA. No login: Core's Caddy asks for a passkey.
   silverbullet:
     image: zefhemel/silverbullet:2.12.1
@@ -36,6 +47,65 @@ services:
     volumes:
       - /srv/mitra:/app/data
 
+  monica: &monica
+    image: ghcr.io/monicahq/monica:main-apache
+    restart: unless-stopped
+    init: true
+    env_file: monica.env
+    environment:
+      APP_URL: https://monica.m.env.lu
+      APP_TRUSTED_PROXIES: 10.69.4.10
+      MONICA_SELF_HOSTED: true
+      MONICA_REGISTRATION_ENABLED: false
+      DB_CONNECTION: mysql
+      DB_HOST: monica-db
+      DB_DATABASE: monica
+      DB_USERNAME: monica
+      QUEUE_CONNECTION: database
+    volumes:
+      - monica-storage:/var/www/html/storage
+    ports: ["10.69.4.30:3002:80"]
+    depends_on:
+      monica-db: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'php', '-r', "exit((int) ! @file_get_contents('http://127.0.0.1/up'));"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  monica-queue:
+    <<: *monica
+    command: ['queue.sh']
+    ports: []
+    healthcheck: { disable: true }
+    depends_on:
+      monica: { condition: service_healthy }
+
+  monica-cron:
+    <<: *monica
+    command: ['cron.sh']
+    ports: []
+    healthcheck: { disable: true }
+    depends_on:
+      monica: { condition: service_healthy }
+
+  monica-db:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file: monica.env
+    environment:
+      MYSQL_DATABASE: monica
+      MYSQL_USER: monica
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - monica-db:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u monica -p"$$MYSQL_PASSWORD"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   # Core's Beszel Hub connects to port 45876.
   beszel-agent:
     image: henrygd/beszel-agent:0.18.7
@@ -46,3 +116,7 @@ services:
       KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE0+2LD80N9kTZLFWkG2nxesbjUrP4uXx0ZTKwnNoLmI
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  monica-storage:
+  monica-db:
